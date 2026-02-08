@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard - Squash AI</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="dashboard-page">
+  <!-- Sidebar Navigation -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="brand-logo">🎾</div>
+      <div class="brand-text">
+        <div class="brand-title">Squash AI</div>
+        <div class="brand-subtitle">Smart Coaching</div>
+      </div>
+    </div>
+    
+    <nav class="sidebar-nav">
+      <a href="dashboard.html" class="nav-item active">
+        <span class="nav-icon">📊</span>
+        <span class="nav-label">Dashboard</span>
+      </a>
+      <a href="shot-analysis.html" class="nav-item">
+        <span class="nav-icon">🎯</span>
+        <span class="nav-label">Shot Analysis</span>
+      </a>
+      <a href="progress.html" class="nav-item">
+        <span class="nav-icon">📈</span>
+        <span class="nav-label">Progress</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="nav-item logout-btn" onclick="logout()">
+        <span class="nav-icon">🚪</span>
+        <span class="nav-label">Logout</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Top Bar -->
+    <div class="top-bar">
+      <div class="top-bar-content">
+        <div class="top-bar-left">
+          <h1>Dashboard</h1>
+        </div>
+        <div class="top-bar-right">
+          <div class="user-profile">
+            <div class="user-avatar" id="user-avatar">👤</div>
+            <div class="user-details">
+              <div class="user-name" id="user-name-display">Player</div>
+              <div class="user-level" id="user-level-display">Intermediate</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Page Content -->
+    <div class="dashboard-container">
+      <div class="dashboard-header">
+        <div>
+          <h2>Welcome, <span id="user-name">Player</span>!</h2>
+          <p id="welcome-message" class="header-subtitle"></p>
+        </div>
+        <div class="user-info">
+          <div id="level-info" style="font-weight: 600; margin-bottom: 4px;"></div>
+          <div id="goal-info" style="font-size: 0.9rem;"></div>
+        </div>
+      </div>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <span class="stat-icon">📊</span>
+            <h3 class="stat-title">Total Sessions</h3>
+          </div>
+          <div class="stat-value" id="stat-sessions">0</div>
+          <div class="stat-trend">This month</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <span class="stat-icon">🔥</span>
+            <h3 class="stat-title">Day Streak</h3>
+          </div>
+          <div class="stat-value" id="stat-streak">0</div>
+          <div class="stat-trend">Keep it going!</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <span class="stat-icon">⏱️</span>
+            <h3 class="stat-title">Drills Logged</h3>
+          </div>
+          <div class="stat-value" id="stat-drills">0</div>
+          <div class="stat-trend">This week</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-card-header">
+            <span class="stat-icon">⭐</span>
+            <h3 class="stat-title">Avg Rating</h3>
+          </div>
+          <div class="stat-value" id="stat-avg-rating">0</div>
+          <div class="stat-trend">out of 10</div>
+        </div>
+      </div>
+
+      <!-- Quick Actions -->
+      <div class="quick-actions">
+        <button class="action-btn primary" onclick="openSessionLogger()">
+          <span class="action-icon">➕</span>
+          <span>Log Session</span>
+        </button>
+        <button class="action-btn secondary" onclick="viewProgressHistory()">
+          <span class="action-icon">📈</span>
+          <span>View Progress</span>
+        </button>
+      </div>
+
+      <!-- Content Grid -->
+      <div class="content-grid">
+        <!-- Left Column -->
+        <div class="grid-left">
+          <!-- Recommended Drills Card -->
+          <div class="card premium">
+            <div class="card-header">
+              <h3>📋 Recommended Drills</h3>
+              <span class="card-badge">Today</span>
+            </div>
+            <ul class="drill-list" id="drills-list"></ul>
+          </div>
+
+          <!-- Recent Sessions -->
+          <div class="card">
+            <div class="card-header">
+              <h3>📅 Recent Sessions</h3>
+            </div>
+            <div id="recent-sessions" class="sessions-list"></div>
+          </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="grid-right">
+          <!-- Progress Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3>📈 Your Progress</h3>
+            </div>
+            <div class="progress-section">
+              <div class="progress-item">
+                <div class="progress-label">
+                  <span>Consistency</span>
+                  <span class="progress-value" id="consistency-pct">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="consistency-bar" style="width: 0%;"></div>
+                </div>
+                <div class="progress-hint" id="consistency-text">0 day streak</div>
+              </div>
+              <div class="progress-item">
+                <div class="progress-label">
+                  <span>Skill Improvement</span>
+                  <span class="progress-value" id="skill-pct">0%</span>
+                </div>
+                <div class="progress-bar">
+                  <div class="progress-fill" id="skill-bar" style="width: 0%;"></div>
+                </div>
+                <div class="progress-hint" id="skill-text">Rating: 5.0/10</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coaching Tips Card -->
+          <div class="card">
+            <div class="card-header">
+              <h3>💡 Coaching Tips</h3>
+            </div>
+            <div id="tips-list" class="tips-container"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- All Drills Section -->
+      <div style="margin-top: 40px;">
+        <h3 style="margin-bottom: 20px; font-size: 1.3rem;">All Drills by Category</h3>
+        <div class="drills-grid" id="all-drills"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Session Logger Modal -->
+  <div id="logger-modal" class="modal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h2>Log Your Training Session</h2>
+        <button class="modal-close" onclick="closeSessionLogger()">✕</button>
+      </div>
+      <form id="session-form">
+        <div class="form-group">
+          <label for="session-duration">Duration (minutes)</label>
+          <input type="number" id="session-duration" min="5" max="180" value="30" required />
+        </div>
+        <div class="form-group">
+          <label for="session-intensity">Intensity Level</label>
+          <select id="session-intensity" required>
+            <option value="light">Light</option>
+            <option value="moderate" selected>Moderate</option>
+            <option value="intense">Intense</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="session-rating">How did you feel today? (1-10)</label>
+          <div class="rating-slider">
+            <input type="range" id="session-rating" min="1" max="10" value="5" style="width: 100%; cursor: pointer;" />
+            <div class="rating-value"><span id="rating-display">5</span>/10</div>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Drills you completed</label>
+          <div id="drills-checkboxes" class="checkbox-group"></div>
+        </div>
+        <div class="form-group">
+          <label for="session-notes">Notes (optional)</label>
+          <textarea id="session-notes" placeholder="How did it feel? What can you improve?" style="width: 100%; padding: 12px; border: 1px solid #e0e0e0; border-radius: 6px; font-family: inherit; font-size: 0.95rem; resize: vertical;"></textarea>
+        </div>
+        <div style="display: flex; gap: 12px; margin-top: 24px;">
+          <button class="btn primary" style="flex: 1; padding: 12px;" type="submit">Save Session</button>
+          <button class="btn outline" style="flex: 1; padding: 12px;" type="button" onclick="closeSessionLogger()">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    const user = JSON.parse(localStorage.getItem('squash_user')) || {};
+
+    if (!user.name) {
+      window.location.href = 'index.html';
+    }
+
+    document.getElementById('user-name').textContent = user.name.split(' ')[0];
+    document.getElementById('user-name-display').textContent = user.name.split(' ')[0];
+    document.getElementById('user-level-display').textContent = user.level.charAt(0).toUpperCase() + user.level.slice(1);
+    document.getElementById('level-info').textContent =
+      user.level.charAt(0).toUpperCase() + user.level.slice(1) + ' Player';
+    document.getElementById('goal-info').textContent = `Goal: ${user.goal}`;
+
+    // Initialize progress tracking
+    initProgressData();
+    updateProgressDisplay();
+
+    // Generate AI recommendations based on level
+    const recommendations = generateRecommendations(user.level, user.age);
+    document.getElementById('welcome-message').textContent = recommendations.welcomeMessage;
+
+    // Populate drills
+    const drillsList = document.getElementById('drills-list');
+    recommendations.todaysDrills.forEach(drill => {
+      const li = document.createElement('li');
+      li.className = 'drill-item';
+      li.innerHTML = `<strong>${drill.name}</strong><br><span style="color: #666; font-size: 0.85rem;">${drill.description}</span>`;
+      drillsList.appendChild(li);
+    });
+
+    // Populate drills checkboxes in logger
+    const drillsCheckboxes = document.getElementById('drills-checkboxes');
+    recommendations.todaysDrills.forEach(drill => {
+      const label = document.createElement('label');
+      label.style.display = 'flex';
+      label.style.alignItems = 'center';
+      label.style.marginBottom = '8px';
+      label.style.cursor = 'pointer';
+      label.innerHTML = `<input type="checkbox" value="${drill.name}" style="margin-right: 8px; cursor: pointer;" /> ${drill.name}`;
+      drillsCheckboxes.appendChild(label);
+    });
+
+    // Rating slider
+    document.getElementById('session-rating').addEventListener('input', (e) => {
+      document.getElementById('rating-display').textContent = e.target.value;
+    });
+
+    // Populate tips
+    const tipsList = document.getElementById('tips-list');
+    recommendations.tips.forEach(tip => {
+      const div = document.createElement('div');
+      div.style.marginBottom = '12px';
+      div.innerHTML = `
+        <div class="tip-badge">💡 ${tip.category}</div>
+        <p style="margin: 8px 0 0; font-size: 0.95rem;">${tip.message}</p>
+      `;
+      tipsList.appendChild(div);
+    });
+
+    // Populate all drills by category
+    const allDrillsDiv = document.getElementById('all-drills');
+    Object.entries(recommendations.allDrillsByCategory).forEach(([category, drills]) => {
+      const card = document.createElement('div');
+      card.className = 'card drill-category-card';
+      card.innerHTML = `
+        <h4>${category}</h4>
+        <ul class="drill-list">
+          ${drills.map(d => `<li class="drill-item"><strong>${d.name}</strong><br><span style="color: #666; font-size: 0.85rem;">${d.description}</span></li>`).join('')}
+        </ul>
+      `;
+      allDrillsDiv.appendChild(card);
+    });
+
+    // Session logger functions
+    function openSessionLogger() {
+      document.getElementById('logger-modal').style.display = 'flex';
+      document.getElementById('logger-modal').classList.add('active');
+      // Uncheck all drills
+      document.querySelectorAll('#drills-checkboxes input[type="checkbox"]').forEach(cb => cb.checked = false);
+      document.getElementById('session-duration').value = 30;
+      document.getElementById('session-intensity').value = 'moderate';
+      document.getElementById('session-rating').value = 5;
+      document.getElementById('rating-display').textContent = 5;
+      document.getElementById('session-notes').value = '';
+    }
+
+    function closeSessionLogger() {
+      document.getElementById('logger-modal').style.display = 'none';
+      document.getElementById('logger-modal').classList.remove('active');
+    }
+
+    document.getElementById('session-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const drillsCompleted = Array.from(document.querySelectorAll('#drills-checkboxes input[type="checkbox"]:checked')).map(cb => cb.value);
+      const sessionData = {
+        drillsCompleted,
+        duration: parseInt(document.getElementById('session-duration').value),
+        intensity: document.getElementById('session-intensity').value,
+        skillRating: parseInt(document.getElementById('session-rating').value),
+        notes: document.getElementById('session-notes').value
+      };
+      logSession(sessionData);
+      closeSessionLogger();
+      updateProgressDisplay();
+      alert('Session logged! Great work! 💪');
+    });
+
+    function updateProgressDisplay() {
+      const stats = getProgressStats();
+      document.getElementById('stat-sessions').textContent = stats.totalSessions;
+      document.getElementById('stat-streak').textContent = stats.consistencyStreak;
+      document.getElementById('stat-drills').textContent = stats.drillsLogged;
+      document.getElementById('stat-avg-rating').textContent = (stats.averageSkillRating || 0).toFixed(1);
+
+      const consistencyPct = getConsistencyPercentage();
+      const skillPct = getSkillImprovementPercentage();
+      
+      document.getElementById('consistency-pct').textContent = Math.round(consistencyPct) + '%';
+      document.getElementById('consistency-bar').style.width = consistencyPct + '%';
+      document.getElementById('consistency-text').textContent = stats.consistencyStreak + ' day streak - Keep it up!';
+
+      document.getElementById('skill-pct').textContent = Math.round(skillPct) + '%';
+      document.getElementById('skill-bar').style.width = skillPct + '%';
+      document.getElementById('skill-text').textContent = 'Rating: ' + stats.averageSkillRating + '/10';
+
+      // Recent sessions
+      const recentDiv = document.getElementById('recent-sessions');
+      recentDiv.innerHTML = '';
+      stats.recentSessions.slice(0, 5).forEach(session => {
+        const card = document.createElement('div');
+        card.className = 'session-item';
+        const date = new Date(session.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+        const time = new Date(session.date).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+        card.innerHTML = `
+          <div class="session-header">
+            <div>
+              <div class="session-date">${date}</div>
+              <div class="session-time">${time}</div>
+            </div>
+            <div class="session-rating">${session.skillRating}</div>
+          </div>
+          <div class="session-details">
+            <span class="session-duration">⏱️ ${session.duration} min</span>
+            <span class="session-intensity">📊 ${session.intensity}</span>
+          </div>
+          ${session.drillsCompleted.length > 0 ? `<div class="session-drills">Drills: ${session.drillsCompleted.join(', ')}</div>` : ''}
+        `;
+        recentDiv.appendChild(card);
+      });
+    }
+
+    function viewProgressHistory() {
+      window.location.href = 'progress.html';
+    }
+
+    function logout() {
+      localStorage.removeItem('squash_user');
+      window.location.href = 'index.html';
+    }
+  </script>
+</body>
+</html>
